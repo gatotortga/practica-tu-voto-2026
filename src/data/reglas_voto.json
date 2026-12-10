@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "nombre_sistema": "Practica tu Voto Bolivia 2026 (Beta)",
+    "version": "0.9.0-beta",
+    "base_normativa": [
+      "CPE Arts. 5, 11, 26, 205 y 206",
+      "Ley N° 018 Arts. 27, 40 y 81-83",
+      "Ley N° 026 Arts. 139, 157, 160, 161, 163 y 173"
+    ],
+    "requisitos_tecnicos": {
+      "arquitectura": "100% estatica, offline-first (PWA + Capacitor)",
+      "peso_maximo_objetivo_mb": 3,
+      "procesamiento_trazos": "Local en navegador (HTML5 Canvas / SVG)",
+      "sin_backend_obligatorio": true
+    }
+  },
+  "mensajes_clave": {
+    "aviso_privacidad_institucional": "Esta herramienta es solo de práctica educativa. No pide carnet de identidad, no guarda tu selección política ni emite constancia de voto.",
+    "consentimiento_beta_academica": {
+      "titulo": "Consentimiento informado — Prueba piloto académica (USFX - CEPI)",
+      "texto": "Esta versión beta forma parte de una monografía del Diplomado en Administración de Procesos Electorales en Bolivia. Su participación es voluntaria y anónima: solo se registrarán métricas técnicas del ensayo (aciertos, tipos de error, tiempo y opinión de uso) sin nombres, carnet ni preferencias políticas. Este registro temporal se elimina en una versión institucional.",
+      "casilla_obligatoria": "He leído la información anterior y acepto participar voluntariamente."
+    },
+    "aclaracion_valor_estadistico": "Recuerda: los votos nulos y blancos tienen valor estrictamente estadístico. No suman a ningún candidato ni obligan a repetir la elección, aunque superen el 50 %.",
+    "advertencia_post_voto_secreto": "El día de la elección está prohibido sacar fotografías con celular o mostrar la papeleta marcada fuera de la mampara; hacerlo anula el voto (Art. 163.I, inc. a, Ley N° 026)."
+  },
+  "flujo_pantallas": [
+    {
+      "orden": 1,
+      "id": "bienvenida_privacidad",
+      "titulo": "Inicio, privacidad y consentimiento beta",
+      "componentes": [
+        "Banner visible de privacidad (modelo TSJE)",
+        "Selector de idioma (Castellano, Quechua, Aymara, Guaraní)",
+        "Barra de accesibilidad (alto contraste, tamaño de fuente, lectura por voz)",
+        "Casilla de consentimiento informado beta + perfil anónimo mínimo (grupo etario y área urbana/rural)"
+      ]
+    },
+    {
+      "orden": 2,
+      "id": "filtro_territorial",
+      "titulo": "Selecciona tu ubicación",
+      "componentes": [
+        "Selector de Departamento (9 departamentos de Bolivia)",
+        "Selector de Municipio y Circunscripción (Uninominal o Especial Indígena Originario Campesina)",
+        "Vista previa de las 2 franjas que le corresponden al votante"
+      ]
+    },
+    {
+      "orden": 3,
+      "id": "priming_procedimental",
+      "titulo": "Guía rápida antes de marcar (Priming)",
+      "fundamento": "Beltrán-Oicatá y Sandoval-Escobar (2015): guía visual separada antes de la boleta.",
+      "reglas_visuales": [
+        "La papeleta tiene 2 franjas horizontales independientes: puedes cruzar tu voto y un error en una franja no anula la otra (Art. 161.II).",
+        "Haz una sola marca clara (X, ✓, círculo o punto) dentro del recuadro elegido, sin invadir otras casillas ni escribir frases.",
+        "Antes de entrar a la mampara, verifica que tu papeleta esté entera y firmada al reverso por los jurados (Art. 163.I.b).",
+        "No uses celular, no saques fotos y vota sin presiones ni compañía, salvo voto asistido legal (Arts. 160 y 163)."
+      ]
+    },
+    {
+      "orden": 4,
+      "id": "simulador_papeleta",
+      "titulo": "Practica tu marcación en la papeleta",
+      "componentes": [
+        "Papeleta única multicolor neutra con 2 franjas horizontales y 4 columnas ficticias",
+        "Lienzo táctil y de ratón (HTML5 Canvas superpuesto a SVG/HTML)",
+        "Botones: Borrar franja, Limpiar toda la papeleta, Escuchar instrucciones, Evaluar mi voto",
+        "Soporte para Intento 1 (diagnóstico) e Intento 2 (práctica guiada)"
+      ]
+    },
+    {
+      "orden": 5,
+      "id": "diagnostico_resultado",
+      "titulo": "Resultado de tu práctica por franja",
+      "componentes": [
+        "Semáforo independiente por franja: Verde (Válido), Gris (Blanco), Rojo (Nulo)",
+        "Explicación pedagógica exacta del artículo de la Ley N° 026 activado",
+        "Recordatorio de voto secreto (Art. 163) y valor estadístico del voto nulo",
+        "Botón para repetir práctica o pasar a evaluación breve de usabilidad"
+      ]
+    },
+    {
+      "orden": 6,
+      "id": "cierre_usabilidad_beta",
+      "titulo": "Valoración breve y registro anónimo beta",
+      "componentes": [
+        "3 preguntas cortas (escala 1 a 5: claridad de la guía, facilidad de marcación, utilidad offline)",
+        "Envío automático anónimo a endpoint configurable (Google Apps Script / Drive) con respaldo localStorage + descarga CSV si no hay internet"
+      ]
+    }
+  ],
+  "geometria_validacion": {
+    "unidad": "porcentaje_relativo_a_casilla",
+    "franjas_independientes": true,
+    "margen_tolerancia_borde_interno_px": 4,
+    "longitud_minima_trazo_valido_px": 8,
+    "porcentaje_maximo_puntos_fuera_casilla_sin_invadir_vecino": 0.15,
+    "umbral_invasion_casilla_vecina_puntos": 2,
+    "umbral_trazos_fuera_de_toda_casilla_ratio": 0.25,
+    "reglas_evaluacion_por_franja": [
+      {
+        "prioridad": 1,
+        "codigo": "BLANCO",
+        "condicion": "total_trazos_en_franja == 0",
+        "color_semaforo": "gray",
+        "estado": "Voto en blanco",
+        "base_legal": "Art. 161.I, inc. b, Ley N° 026",
+        "mensaje_pedagogico": "No hiciste ninguna marca en esta franja. Cuenta como voto en blanco (solo valor estadístico) y no afecta a la otra franja."
+      },
+      {
+        "prioridad": 2,
+        "codigo": "NULO_DOBLE_MARCA",
+        "condicion": "casillas_marcadas_en_franja.length > 1",
+        "color_semaforo": "red",
+        "estado": "Voto nulo (doble marcación)",
+        "base_legal": "Art. 161.I, inc. c, Ley N° 026",
+        "mensaje_pedagogico": "Marcaste más de una opción dentro de la misma franja horizontal. Solo puedes elegir una casilla por franja. Recuerda que este error no anula la otra franja."
+      },
+      {
+        "prioridad": 3,
+        "codigo": "NULO_INVASION_CASILLA",
+        "condicion": "trazo_inicia_en_casilla_A && puntos_dentro_de_casilla_vecina >= umbral_invasion_casilla_vecina_puntos",
+        "color_semaforo": "red",
+        "estado": "Voto nulo (invasión de casilla contigua)",
+        "base_legal": "Art. 161.I, inc. c, Ley N° 026",
+        "mensaje_pedagogico": "Tu trazo cruzó la línea y entró en la casilla de otra organización política, volviendo ambigua tu elección. Procura mantener la marca dentro de un solo recuadro."
+      },
+      {
+        "prioridad": 4,
+        "codigo": "NULO_FUERA_DE_RECUADRO",
+        "condicion": "ratio_puntos_fuera_de_todas_las_casillas > umbral_trazos_fuera_de_toda_casilla_ratio || casillas_marcadas_en_franja.length == 0",
+        "color_semaforo": "red",
+        "estado": "Voto nulo (marca fuera del espacio asignado)",
+        "base_legal": "Art. 161.I, inc. c, Ley N° 026",
+        "mensaje_pedagogico": "El trazo está fuera del recuadro de votación o invade márgenes y encabezados. Marca claramente dentro del recuadro blanco de la opción elegida."
+      },
+      {
+        "prioridad": 5,
+        "codigo": "NULO_TRAZO_EXCESIVO_O_EXPRESION",
+        "condicion": "trazos_en_franja >= 6 && ancho_total_trazo_ratio_casilla > 1.25",
+        "color_semaforo": "red",
+        "estado": "Voto nulo (signos ambiguos o escritura indebida)",
+        "base_legal": "Art. 161.I, inc. c, Ley N° 026",
+        "mensaje_pedagogico": "Se detectaron múltiples trazos extensos o escritura sobre la papeleta. Escribir frases, tachar o rayar la boleta anula el voto en esta franja."
+      },
+      {
+        "prioridad": 6,
+        "codigo": "VALIDO",
+        "condicion": "casillas_marcadas_en_franja.length == 1 && ratio_puntos_dentro_casilla >= 0.85",
+        "color_semaforo": "green",
+        "estado": "Voto válido",
+        "base_legal": "Art. 161.I, inc. a, Ley N° 026",
+        "mensaje_pedagogico": "¡Bien hecho! Tu marca expresa con claridad tu preferencia dentro de una sola casilla. El jurado acepta X, ✓, círculos o puntos claros mientras no invadan otro espacio."
+      }
+    ]
+  },
+  "causales_no_graficas_priming": [
+    {
+      "id": "CAUSAL_3_BOLETA_ALTERADA",
+      "titulo": "Papeleta rota, incompleta o sin firma",
+      "base_legal": "Art. 161.I.c y Art. 163.I.b, Ley N° 026",
+      "instruccion": "Revisa antes de pasar a la mampara que tu boleta no esté rota ni manchada y tenga la firma de los jurados en el reverso."
+    },
+    {
+      "id": "CAUSAL_4_SECRETO_VOTO",
+      "titulo": "Mostrar el voto o sacar fotografías",
+      "base_legal": "Art. 163.I.a, Ley N° 026",
+      "instruccion": "Nunca fotografíes tu papeleta ni la muestres marcada en el recinto; el voto pierde su carácter secreto y se anula."
+    },
+    {
+      "id": "CAUSAL_5_COACCION",
+      "titulo": "Presión o compañía indebida",
+      "base_legal": "Art. 163.I.c-d y Art. 163.II, Ley N° 026",
+      "instruccion": "Nadie puede obligarte ni acompañarte a marcar, salvo en el voto asistido legal para personas con discapacidad o mayores de 60 años (Art. 160)."
+    }
+  ],
+  "datos_ficticios_beta": {
+    "departamentos": [
+      { "id": "LP", "nombre": "La Paz", "idioma_sugerido": "aymara", "circunscripciones": ["C-6 Urbana", "C-19 Rural", "Especial IOC"] },
+      { "id": "SC", "nombre": "Santa Cruz", "idioma_sugerido": "guarani", "circunscripciones": ["C-44 Urbana", "C-54 Rural", "Especial IOC"] },
+      { "id": "CB", "nombre": "Cochabamba", "idioma_sugerido": "quechua", "circunscripciones": ["C-20 Urbana", "C-27 Rural", "Especial IOC"] },
+      { "id": "PT", "nombre": "Potosí", "idioma_sugerido": "quechua", "circunscripciones": ["C-33 Urbana", "C-38 Rural"] },
+      { "id": "CH", "nombre": "Chuquisaca", "idioma_sugerido": "quechua", "circunscripciones": ["C-1 Urbana", "C-5 Rural"] },
+      { "id": "OR", "nombre": "Oruro", "idioma_sugerido": "quechua", "circunscripciones": ["C-29 Urbana", "C-32 Rural", "Especial IOC"] },
+      { "id": "TJ", "nombre": "Tarija", "idioma_sugerido": "guarani", "circunscripciones": ["C-40 Urbana", "C-43 Rural", "Especial IOC"] },
+      { "id": "BN", "nombre": "Beni", "idioma_sugerido": "castellano", "circunscripciones": ["C-58 Urbana", "C-60 Rural", "Especial IOC"] },
+      { "id": "PD", "nombre": "Pando", "idioma_sugerido": "castellano", "circunscripciones": ["C-62 Urbana", "C-63 Rural", "Especial IOC"] }
+    ],
+    "franjas": [
+      { "id": "franja_1", "nombre": "Franja Superior: Presidencia y Vicepresidencia" },
+      { "id": "franja_2", "nombre": "Franja Inferior: Diputación Uninominal / Especial IOC" }
+    ],
+    "organizaciones_ficticias": [
+      { "id": "ORG_A", "sigla": "AND", "nombre": "Alianza Cordillera", "color": "#1E5AA8", "candidato_f1": "M. Quispe / L. Rojas", "candidato_f2": "R. Mamani" },
+      { "id": "ORG_B", "sigla": "VAL", "nombre": "Movimiento Valles", "color": "#2E7D32", "candidato_f1": "C. Flores / A. Vargas", "candidato_f2": "E. Condori" },
+      { "id": "ORG_C", "sigla": "LLA", "nombre": "Frente Llanos", "color": "#D97706", "candidato_f1": "J. Justiniano / P. Arce", "candidato_f2": "S. Vaca" },
+      { "id": "ORG_D", "sigla": "HOR", "nombre": "Unidad Horizonte", "color": "#7C3AED", "candidato_f1": "D. Salazar / N. Paz", "candidato_f2": "M. Torrez" }
+    ]
+  },
+  "modo_jurado_casos": {
+    "fundamento": "Principio de preclusión (Art. 173, Ley N° 026): el Jurado de Mesa califica definitivamente las marcas claras.",
+    "casos": [
+      { "id": "J01", "descripcion": "Equis (X) centrada dentro del recuadro", "tipo_svg": "x_limpia", "respuesta_correcta": "VALIDO", "explicacion": "Marca inequívoca dentro del espacio asignado (Art. 161.I.a)." },
+      { "id": "J02", "descripcion": "Círculo dibujado completamente dentro de una casilla", "tipo_svg": "circulo_interno", "respuesta_correcta": "VALIDO", "explicacion": "La ley admite cualquier signo inequívoco dentro del recuadro; no exige exclusivamente una X (Art. 161.I.a y Art. 173)." },
+      { "id": "J03", "descripcion": "Punto grueso o tilde (✓) dentro de una sola casilla", "tipo_svg": "punto_o_check", "respuesta_correcta": "VALIDO", "explicacion": "Expresa con claridad la intención del votante sin invadir otros espacios." },
+      { "id": "J04", "descripcion": "Trazo que roza apenas el borde interno sin cruzar a la casilla vecina", "tipo_svg": "roce_borde", "respuesta_correcta": "VALIDO", "explicacion": "La intención de voto sigue siendo clara y no invade otra candidatura." },
+      { "id": "J05", "descripcion": "Equis grande que cruza la línea divisoria e invade la casilla contigua", "tipo_svg": "invasion_vecino", "respuesta_correcta": "NULO", "explicacion": "Invade el espacio de otra organización política, generando ambigüedad (Art. 161.I.c)." },
+      { "id": "J06", "descripcion": "Dos marcas (X) en distintas columnas de la misma franja", "tipo_svg": "doble_marca", "respuesta_correcta": "NULO", "explicacion": "Marcación múltiple en el mismo nivel de representación (Art. 161.I.c)." },
+      { "id": "J07", "descripcion": "Voto cruzado: opción A arriba y opción C abajo", "tipo_svg": "voto_cruzado", "respuesta_correcta": "VALIDO", "explicacion": "Las franjas son independientes; el voto cruzado es totalmente válido (Art. 161.II)." },
+      { "id": "J08", "descripcion": "Error en la franja superior (doble marca) y marca limpia en la inferior", "tipo_svg": "mixto_nulo_valido", "respuesta_correcta": "VALIDO_PARCIAL", "explicacion": "Se anula únicamente la franja superior; la franja inferior se computa como voto válido (Art. 161.II)." },
+      { "id": "J09", "descripcion": "Frase escrita o rayado sobre las fotografías", "tipo_svg": "frase_ofensiva", "respuesta_correcta": "NULO", "explicacion": "Expresiones o signos fuera de los espacios designados anulan el voto (Art. 161.I.c)." },
+      { "id": "J10", "descripcion": "Franja sin ninguna marca ni señal", "tipo_svg": "blanco", "respuesta_correcta": "BLANCO", "explicacion": "Ausencia total de marcas equivale a voto en blanco (Art. 161.I.b)." }
+    ]
+  },
+  "accesibilidad_e_idiomas": {
+    "alto_contraste": true,
+    "escalas_fuente": ["normal", "grande", "extra_grande"],
+    "lectura_voz_web_speech_api": true,
+    "idiomas_interfaz": {
+      "castellano": { "etiqueta": "Castellano", "saludo": "Practica cómo marcar tu papeleta sin anular tu voto." },
+      "quechua": { "etiqueta": "Quechua", "saludo": "Papeletaykita allinta chimpuy, ama votoykita qhasichu ruway." },
+      "aymara": { "etiqueta": "Aymara", "saludo": "Papeletam suma chimpum, jan votom chhaqhayamti." },
+      "guarani": { "etiqueta": "Guaraní", "saludo": "Eikuaauka kavi nde votorã, aguyje." }
+    }
+  },
+  "telemetria_beta_anonima": {
+    "activa_solo_en_beta": true,
+    "endpoint_env_var": "VITE_BETA_WEBHOOK_URL",
+    "respaldo_offline": "localStorage + exportacion CSV/JSON manual",
+    "campos_permitidos": [
+      "session_id_aleatorio",
+      "timestamp_iso",
+      "grupo_etario",
+      "area_residencia",
+      "departamento_elegido",
+      "idioma_usado",
+      "modo_accesibilidad",
+      "intento_1_franja_1_codigo",
+      "intento_1_franja_2_codigo",
+      "intento_2_franja_1_codigo",
+      "intento_2_franja_2_codigo",
+      "tiempo_segundos",
+      "puntaje_claridad_guia_1_5",
+      "puntaje_facilidad_1_5",
+      "puntaje_utilidad_offline_1_5"
+    ],
+    "campos_prohibidos": ["nombre", "ci", "correo", "telefono", "organizacion_politica_elegida", "ip"]
+  }
+}
